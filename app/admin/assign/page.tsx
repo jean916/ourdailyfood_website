@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -45,7 +45,7 @@ export default function AssignDeliveryPage() {
 
   useEffect(() => {
     const first = setTimeout(load, 0);
-    return () => clearTimeout(first);
+    const onChange = () => { load(); }; window.addEventListener("orders-changed", onChange); return () => { clearTimeout(first); window.removeEventListener("orders-changed", onChange); };
   }, [load]);
 
   async function assign(orderId: string, agentId: string) {

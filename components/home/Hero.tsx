@@ -18,7 +18,7 @@ export default function Hero() {
         </div>
         <div className="rounded-3xl bg-yellow-400 p-10 text-center">
           <img
-            src="/images/products/Feast.png"
+            src="/images/products/ourfood.jpg"
             alt="Fresh ingredient feast"
             className="mx-auto h-auto max-h-96 w-full rounded-2xl object-cover"
           />

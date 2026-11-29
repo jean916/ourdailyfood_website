@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/home/Footer";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";import ShareLocation from "@/components/delivery/ShareLocation";import { listenToOrders } from "@/lib/realtime";
 import {
   ORDER_COLUMNS,
   OrderRow,
@@ -52,10 +52,10 @@ export default function DeliveryPage() {
 
   useEffect(() => {
     const first = setTimeout(load, 0);
-    const timer = setInterval(load, 15000);
+    const timer = setInterval(load, 60000); let stopLive = () => {}; supabase.auth.getUser().then(({ data }) => { if (data.user) { stopLive = listenToOrders("delivery-" + data.user.id, "delivery_agent_id=eq." + data.user.id, load); } });
     return () => {
       clearTimeout(first);
-      clearInterval(timer);
+      clearInterval(timer); stopLive();
     };
   }, [load]);
 
@@ -167,6 +167,7 @@ export default function DeliveryPage() {
                         </button>
                       )}
 
+                      {order.status === "Out for Delivery" && <ShareLocation orderId={id} />}
                       {order.status === "Out for Delivery" && (
                         <button
                           onClick={() => setStatus(id, "Delivered")}

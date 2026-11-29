@@ -172,6 +172,15 @@ export default function AdminPage() {
     };
   }, [loadOrders]);
 
+  // Refresh the list when the live alert tells us an order was added or changed.
+  useEffect(() => {
+    const onChange = () => {
+      loadOrders().catch(() => {});
+    };
+    window.addEventListener("orders-changed", onChange);
+    return () => window.removeEventListener("orders-changed", onChange);
+  }, [loadOrders]);
+
   async function handleStatusChange(
     orderId: string,
     newStatus: Order["status"]

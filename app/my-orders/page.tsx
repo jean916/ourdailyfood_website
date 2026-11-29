@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,7 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/home/Footer";
 import PayBox from "@/components/orders/PayBox";
 import FeedbackBox from "@/components/orders/FeedbackBox";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";import { listenToOrders } from "@/lib/realtime";
 import {
   ORDER_COLUMNS,
   OrderRow,
@@ -28,7 +28,7 @@ export default function MyOrdersPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [feedback, setFeedback] = useState<Record<string, FeedbackRow>>({});
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); const [live, setLive] = useState(false);
 
   const load = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
@@ -74,10 +74,10 @@ export default function MyOrdersPage() {
   useEffect(() => {
     // Refresh automatically so customers see new statuses without reloading.
     const first = setTimeout(load, 0);
-    const timer = setInterval(load, 15000);
+    const timer = setInterval(load, 60000); let stopLive = () => {}; supabase.auth.getUser().then(({ data }) => { if (data.user) { stopLive = listenToOrders("my-orders-" + data.user.id, "customer_id=eq." + data.user.id, load, setLive); } });
     return () => {
       clearTimeout(first);
-      clearInterval(timer);
+      clearInterval(timer); stopLive();
     };
   }, [load]);
 
@@ -88,7 +88,7 @@ export default function MyOrdersPage() {
       <main className="mx-auto max-w-4xl px-6 py-16">
         <h1 className="text-4xl font-extrabold">My Orders</h1>
         <p className="mt-2 text-gray-600">
-          Track your orders. Status updates appear automatically every few seconds.
+          Track your orders. {live ? "Live: status changes appear instantly." : "Status updates appear automatically."}
         </p>
 
         {signedIn === false && (

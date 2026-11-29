@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { createSupabaseServerClient } from "@/lib/supabase-server";import LiveOrdersAlert from "@/components/admin/LiveOrdersAlert";
 
 export default async function AdminLayout({
   children,
@@ -45,7 +45,7 @@ export default async function AdminLayout({
           ))}
         </div>
       </nav>
-      {children}
+      <LiveOrdersAlert />{children}
     </>
   );
 }
